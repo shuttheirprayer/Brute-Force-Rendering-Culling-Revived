@@ -43,11 +43,6 @@ public abstract class MixinLevelRender implements IEntitiesForRender {
         CullingStateManager.onProfilerPopPush("captureFrustum");
     }
 
-    @Inject(method = "renderLevel", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=destroyProgress"))
-    private void bruteForceRenderingRevived$onDestroyProgress(CallbackInfo ci) {
-        CullingStateManager.onProfilerPopPush("destroyProgress");
-    }
-
     @Override
     public ObjectArrayList<?> bruteForceRenderingRevived$renderChunksInFrustum() {
         return renderChunksInFrustum;

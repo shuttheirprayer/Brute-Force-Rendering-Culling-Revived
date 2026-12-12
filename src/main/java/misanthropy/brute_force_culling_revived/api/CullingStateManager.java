@@ -30,8 +30,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -355,13 +357,6 @@ public class CullingStateManager {
                 CullingStateManager.FRUSTUM = new Frustum(frustum).offsetToFullyIncludeCameraCube(32);
                 checkShader();
             }
-            case "destroyProgress" -> {
-                updatingDepth = true;
-                updateDepthMap();
-                readMapData();
-                CullingRenderEvent.updateCullingMap();
-                updatingDepth = false;
-            }
         }
     }
 
@@ -440,6 +435,17 @@ public class CullingStateManager {
                 usingShader = currentEnabled;
                 cleanup();
             }
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) {
+            updatingDepth = true;
+            updateDepthMap();
+            readMapData();
+            CullingRenderEvent.updateCullingMap();
+            updatingDepth = false;
         }
     }
 
